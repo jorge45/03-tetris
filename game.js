@@ -15,6 +15,63 @@ const COLORS = [
   '#ffb74d', // L - orange
 ];
 
+// ---- Skins (visual themes for board rendering) ----
+const SKINS = {
+  retro: {
+    name: 'Retro',
+    render: 'flat',
+    background: null,
+    palette: COLORS,
+  },
+  neon: {
+    name: 'Neon',
+    render: 'neon',
+    background: '#000000',
+    palette: [
+      null,
+      '#00fff2', // I
+      '#faff00', // O
+      '#ff00ff', // T
+      '#00ff66', // S
+      '#ff0044', // Z
+      '#0066ff', // J
+      '#ff9500', // L
+    ],
+  },
+  pastel: {
+    name: 'Pastel',
+    render: 'pastel',
+    background: null,
+    palette: [
+      null,
+      '#a8dadc', // I
+      '#ffe8a3', // O
+      '#d8bfd8', // T
+      '#b5e8b5', // S
+      '#f4b6b6', // Z
+      '#b8c9f0', // J
+      '#f7cba4', // L
+    ],
+  },
+  pixel: {
+    name: 'Pixel Art',
+    render: 'pixel',
+    background: null,
+    palette: [
+      null,
+      '#26c6da', // I
+      '#fdd835', // O
+      '#ab47bc', // T
+      '#66bb6a', // S
+      '#ef5350', // Z
+      '#42a5f5', // J
+      '#ffa726', // L
+    ],
+  },
+};
+
+let activeSkin = 'retro';
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -251,15 +308,88 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+function shadeColor(hex, amount) {
+  const num = parseInt(hex.slice(1), 16);
+  let r = (num >> 16) + amount;
+  let g = ((num >> 8) & 0x00ff) + amount;
+  let b = (num & 0x0000ff) + amount;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+}
+
+function roundedRectPath(context, x, y, w, h, r) {
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+function fillRoundedRect(context, x, y, w, h, r) {
+  context.beginPath();
+  if (typeof context.roundRect === 'function') {
+    context.roundRect(x, y, w, h, r);
+  } else {
+    roundedRectPath(context, x, y, w, h, r);
+  }
+  context.fill();
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha, glow) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const skin = SKINS[activeSkin] || SKINS.retro;
+  const color = skin.palette[colorIndex];
+  const px = x * size + 1;
+  const py = y * size + 1;
+  const w = size - 2;
+
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+
+  switch (skin.render) {
+    case 'neon': {
+      context.save();
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fillStyle = color;
+      context.fillRect(px, py, w, w);
+      context.restore();
+      context.fillStyle = 'rgba(255,255,255,0.18)';
+      context.fillRect(px, py, w, 4);
+      break;
+    }
+    case 'pastel': {
+      const r = Math.min(8, size / 4);
+      context.fillStyle = color;
+      fillRoundedRect(context, px, py, w, w, r);
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px, py, w, 4);
+      break;
+    }
+    case 'pixel': {
+      context.fillStyle = color;
+      context.fillRect(px, py, w, w);
+      const half = w / 2;
+      context.fillStyle = shadeColor(color, -25);
+      context.fillRect(px, py, half, half);
+      context.fillRect(px + half, py + half, w - half, w - half);
+      context.fillStyle = shadeColor(color, 15);
+      context.fillRect(px + half, py, w - half, half);
+      context.fillRect(px, py + half, half, w - half);
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px, py, w, 4);
+      break;
+    }
+    default: { // retro / flat
+      context.fillStyle = color;
+      context.fillRect(px, py, w, w);
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px, py, w, 4);
+    }
+  }
+
   context.globalAlpha = 1;
   if (glow) {
     context.save();
@@ -310,6 +440,11 @@ function drawGrid() {
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const skinBg = (SKINS[activeSkin] || SKINS.retro).background;
+  if (skinBg) {
+    ctx.fillStyle = skinBg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   drawGrid();
 
   // board
@@ -335,6 +470,11 @@ function draw() {
 function drawNext() {
   const NB = 30;
   nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  const skinBg = (SKINS[activeSkin] || SKINS.retro).background;
+  if (skinBg) {
+    nextCtx.fillStyle = skinBg;
+    nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+  }
   const shape = next.shape;
   const offX = Math.floor((4 - shape[0].length) / 2);
   const offY = Math.floor((4 - shape.length) / 2);
@@ -451,6 +591,31 @@ applyTheme(savedTheme);
 
 themeSwitch.addEventListener('change', () => {
   applyTheme(themeSwitch.checked ? 'light' : 'dark');
+});
+
+// ---- Skin selector (retro por defecto) ----
+const skinSelect = document.getElementById('skin-select');
+const SKIN_KEY = 'tetris-skin';
+
+function forceRedraw() {
+  // draw()/drawNext() only otherwise run inside the rAF loop, which stops
+  // while paused/gameOver, so force one explicit redraw to show the new skin.
+  if (typeof board !== 'undefined' && board && current) draw();
+  if (typeof next !== 'undefined' && next) drawNext();
+}
+
+function applySkin(skin, opts) {
+  activeSkin = SKINS[skin] ? skin : 'retro';
+  skinSelect.value = activeSkin;
+  localStorage.setItem(SKIN_KEY, activeSkin);
+  if (opts && opts.forceRedraw) forceRedraw();
+}
+
+const savedSkin = localStorage.getItem(SKIN_KEY);
+applySkin(savedSkin || 'retro');
+
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value, { forceRedraw: true });
 });
 
 init();
