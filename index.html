@@ -18,6 +18,7 @@
         </span>
         <span class="theme-icon">☀️</span>
       </label>
+      <button id="records-btn" class="records-btn" title="Ver récords">🏆 Récords</button>
     </div>
     <div class="game-container">
       <canvas id="board" width="300" height="600"></canvas>
@@ -60,7 +61,34 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="highscore-entry" class="highscore-entry hidden">
+          <p class="highscore-entry-label">¡Nuevo récord! Ingresa tu nombre:</p>
+          <input type="text" id="player-name-input" maxlength="12" placeholder="AAA" autocomplete="off" />
+          <button id="save-score-btn">Guardar</button>
+        </div>
+        <ol id="overlay-highscores" class="highscore-list hidden"></ol>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="records-panel" class="records-panel hidden">
+      <div class="records-box">
+        <h2>Récords</h2>
+        <ol id="records-list" class="highscore-list"></ol>
+        <div class="records-stats">
+          <div class="records-stat">
+            <span class="label">MEJOR COMBO</span>
+            <span class="value" id="best-combo">0</span>
+          </div>
+          <div class="records-stat">
+            <span class="label">MÁS LÍNEAS</span>
+            <span class="value" id="max-lines">0</span>
+          </div>
+        </div>
+        <div class="records-actions">
+          <button id="reset-records-btn">Resetear records</button>
+          <button id="close-records-btn">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>

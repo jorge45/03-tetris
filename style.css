@@ -290,3 +290,174 @@ kbd {
 #restart-btn:hover {
   background: var(--btn-hover-bg);
 }
+
+/* ---- Records button ---- */
+.records-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.records-btn:hover {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+/* ---- High score list ---- */
+.highscore-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+}
+
+.highscore-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--kbd-bg);
+}
+
+.highscore-list li.highscore-highlight {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-weight: 700;
+}
+
+.highscore-list li.highscore-empty {
+  justify-content: center;
+  color: var(--control-text);
+  background: transparent;
+}
+
+/* ---- Name entry (game over) ---- */
+.highscore-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.highscore-entry.hidden,
+.highscore-list.hidden {
+  display: none;
+}
+
+.highscore-entry-label {
+  font-size: 12px;
+  color: var(--overlay-score-color);
+}
+
+#player-name-input {
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--text);
+  text-align: center;
+  letter-spacing: 1px;
+  width: 140px;
+}
+
+#save-score-btn {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+}
+
+#save-score-btn:hover {
+  background: var(--btn-hover-bg);
+}
+
+/* ---- Records panel ---- */
+.records-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(4px);
+  border-radius: 4px;
+  z-index: 10;
+}
+
+.records-panel.hidden {
+  display: none;
+}
+
+.records-box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 260px;
+  padding: 20px;
+  background: var(--board-bg);
+  border: 1px solid var(--board-border);
+  border-radius: 8px;
+}
+
+.records-box h2 {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--title-color);
+}
+
+.records-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+}
+
+.records-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.records-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.records-actions button {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.15s;
+}
+
+.records-actions button:hover {
+  background: var(--btn-hover-bg);
+}
